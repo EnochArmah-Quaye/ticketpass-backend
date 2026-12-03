@@ -27,7 +27,7 @@ public class RefreshTokenService {
     @Transactional
     public String startFamily(UUID userId) { return create(userId, UUID.randomUUID()); }
 
-    private String create(UUID userId, UUID family) {
+    private String create(UUID userId, UUID familyId) {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
