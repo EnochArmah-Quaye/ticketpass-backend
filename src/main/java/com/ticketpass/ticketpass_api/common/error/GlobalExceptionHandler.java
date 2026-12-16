@@ -18,7 +18,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiError> api(ApiException e) {
-        return ResponseEntity.status(e.code().status()).body(ApiError.of(e.code(),e.getMessage()));
+        return ResponseEntity.status(e.code().status()).body(ApiError.of(e.code(), e.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -31,16 +31,24 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ApiError> accessDenied(AccessDeniedException e) {
+        return ResponseEntity.status(403).body(
+                ApiError.of(ErrorCode.FORBIDDEN, "You do not have access to this resource")
+        );
+    }
+
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
             MissingRequestHeaderException.class})
     ResponseEntity<ApiError> malformed(Exception e) {
-        return ResponseEntity.status(403).body(ApiError.of(ErrorCode.FORBIDDEN,
-                "You do not have access to this resource"));
+        return ResponseEntity.badRequest().body(
+                ApiError.of(ErrorCode.MALFORMED_REQUEST, "Malformed request")
+        );
     }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiError> unexpected(Exception e) {
-        String id = UUID.randomUUID().toString().substring(0,8);
+        String id = UUID.randomUUID().toString().substring(0, 8);
         log.error("Unhandled exception, errorId={}", id, e);
         return ResponseEntity.status(500).body(
                 ApiError.of(ErrorCode.INTERNAL_ERROR, "Something went wrong. Reference:" + id)
