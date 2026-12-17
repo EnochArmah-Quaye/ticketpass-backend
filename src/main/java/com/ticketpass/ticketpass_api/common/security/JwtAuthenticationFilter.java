@@ -26,7 +26,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             jwt.parse(header.substring(7)).ifPresent(user -> {
                 var auth = new UsernamePasswordAuthenticationToken(
-                        user, null, List.of(new SimpleGrantedAuthority("ROLE" + user.role().name()))
+                        user, null, List.of(new SimpleGrantedAuthority("ROLE_" + user.role().name()))
                 );
                 SecurityContextHolder.getContext().setAuthentication(auth);
             });
