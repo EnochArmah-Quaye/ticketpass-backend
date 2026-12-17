@@ -49,4 +49,11 @@ public class OrganizerEventController {
                                     @PageableDefault(size = 20) Pageable p) {
         return service.listMine(u.id(), p);
     }
+
+    @PostMapping("/api/v1/events/{id}/publish")
+    @PreAuthorize("hasRole('ORGANIZER')")
+    public EventResponse publish(@AuthenticationPrincipal AuthenticatedUser u,
+                                 @PathVariable UUID id) {
+        return service.publish(u.id(), id);
+    }
 }

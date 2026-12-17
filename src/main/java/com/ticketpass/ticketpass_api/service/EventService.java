@@ -16,6 +16,7 @@ import com.ticketpass.ticketpass_api.dto.EventResponse;
 import com.ticketpass.ticketpass_api.enums.EventStatus;
 import com.ticketpass.ticketpass_api.common.util.Slugs;
 import com.ticketpass.ticketpass_api.dto.UpdateEventRequest;
+import com.ticketpass.ticketpass_api.repository.TicketTypeRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class EventService {
 
     private final EventRepository events;
+    private final TicketTypeRepository ticketTypes;
 
     @Transactional
     public EventResponse create(UUID organizerId, CreateEventRequest r) {
@@ -50,6 +52,19 @@ public class EventService {
     @Transactional(readOnly = true)
     public Page<EventResponse> listMine(UUID organizerId, Pageable p) {
         return events.findByOrganizerIdOrderByStartsAtDesc(organizerId, p).map(EventResponse::from);
+    }
+
+    @Transactional
+    public EventResponse publish(UUID organizerId, UUID eventId) {
+        Event e = requireOwned(eventId, organizerId);
+        if (!e.getStatus().canTransitionTo(EventStatus.PUBLISHED)) {
+            throw new ApiException(ErrorCode.CONFLICT, "Only a draft event can be published"); }
+        if (ticketTypes.countByEventId(eventId) == 0) {
+            throw new ApiException(ErrorCode.CONFLICT, "Add at least one ticket type before publishing"); }
+        if (!e.getEndsAt().isAfter(Instant.now())) {
+            throw new ApiException(ErrorCode.CONFLICT, "Event has already ended"); }
+        e.setStatus(EventStatus.PUBLISHED);
+        return EventResponse.from(e);
     }
 
     public Event requireOwned(UUID eventId, UUID organizerId) {
