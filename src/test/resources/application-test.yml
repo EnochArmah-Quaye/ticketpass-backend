@@ -3,9 +3,9 @@ spring:
     url: jdbc:postgresql://ignored:5434/ignored
     username: ignored
     password: ignored
-
-
-
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 20
 
 app:
   base-url: http://localhost:8080
